@@ -1,14 +1,12 @@
-package objects.entity
+package engine.objects.entity
 
-import input.Input
-import objects.GameObject
-import objects.components.EntityFlagTypes
-import objects.components.EntityFlags
-import objects.components.EntityStats
+import engine.objects.GameObject
+import engine.objects.components.EntityFlagTypes
+import engine.objects.components.EntityFlags
+import engine.objects.components.EntityStats
 import org.joml.Vector2f
 import org.joml.Vector3f
-import org.lwjgl.glfw.GLFW.*
-import world.World
+import engine.world.World
 import kotlin.math.pow
 
 abstract class Entity(

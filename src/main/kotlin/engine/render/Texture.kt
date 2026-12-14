@@ -1,4 +1,4 @@
-package render
+package engine.render
 
 import org.lwjgl.opengl.GL11C.*
 import org.lwjgl.opengl.GL13C.*

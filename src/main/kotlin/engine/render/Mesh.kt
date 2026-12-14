@@ -1,7 +1,9 @@
-package render
+package engine.render
 
 import org.joml.Vector3f
 import org.lwjgl.opengl.GL30C.*
+import kotlin.math.cos
+import kotlin.math.sin
 
 class Mesh(vertices: FloatArray, indices: IntArray) : AutoCloseable {
 
@@ -74,8 +76,8 @@ class Mesh(vertices: FloatArray, indices: IntArray) : AutoCloseable {
             for (i in 0..segments) {
 
                 val a = (i.toFloat() / segments) * 2f * Math.PI.toFloat()
-                val c = kotlin.math.cos(a)
-                val s = kotlin.math.sin(a)
+                val c = cos(a)
+                val s = sin(a)
 
                 verts += listOf(c * 0.5f, s * 0.5f, 0f, 0f, 0f, 1f, c * 0.5f + 0.5f, s * 0.5f + 0.5f)
             }

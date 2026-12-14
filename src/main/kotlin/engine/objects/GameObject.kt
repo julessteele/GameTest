@@ -1,6 +1,6 @@
-package objects
+package engine.objects
 
-import world.World
+import engine.world.World
 
 abstract class GameObject(val name: String, var moving: Boolean = false) {
 

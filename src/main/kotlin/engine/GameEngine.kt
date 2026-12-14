@@ -1,12 +1,12 @@
 package engine
 
-import objects.entity.PlayerEntity
+import engine.objects.entity.PlayerEntity
 import logger.Logger
-import objects.entity.Entity
+import engine.objects.entity.Entity
 import org.lwjgl.glfw.GLFW.glfwSetFramebufferSizeCallback
 import org.lwjgl.opengl.GL11C.*
-import render.Renderer
-import world.World
+import engine.render.Renderer
+import engine.world.World
 
 object GameEngine {
 

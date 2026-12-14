@@ -1,11 +1,11 @@
-package world
+package engine.world
 
-import objects.entity.Entity
-import objects.entity.PlayerEntity
+import engine.objects.entity.Entity
+import engine.objects.entity.PlayerEntity
 import logger.Logger
-import objects.GameObject
-import render.Camera
-import render.Renderer
+import engine.objects.GameObject
+import engine.render.Camera
+import engine.render.Renderer
 
 open class World(
     val name: String,

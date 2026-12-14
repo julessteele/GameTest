@@ -1,6 +1,6 @@
-import engine.GameEngine
 import engine.GameClock
-import input.Input
+import engine.GameEngine
+import engine.input.Input
 import logger.Logger
 import org.lwjgl.Version
 import org.lwjgl.glfw.Callbacks.glfwFreeCallbacks

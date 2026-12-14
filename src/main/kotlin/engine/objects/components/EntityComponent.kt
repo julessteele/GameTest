@@ -1,6 +1,6 @@
-package objects.components
+package engine.objects.components
 
-import objects.entity.Entity
+import engine.objects.entity.Entity
 
 /**
  * The type and parent must be the same in order for this to work.

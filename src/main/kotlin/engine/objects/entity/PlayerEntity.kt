@@ -1,14 +1,14 @@
-package objects.entity
+package engine.objects.entity
 
-import input.Input
+import engine.input.Input
 import org.joml.Matrix4f
 import org.joml.Vector3f
 import org.lwjgl.glfw.GLFW.*
-import render.Camera
-import render.ColorVecs
-import render.Mesh
-import render.Texture
-import world.World
+import engine.render.Camera
+import engine.render.ColorVecs
+import engine.render.Mesh
+import engine.render.Texture
+import engine.world.World
 import kotlin.math.sqrt
 
 class PlayerEntity(

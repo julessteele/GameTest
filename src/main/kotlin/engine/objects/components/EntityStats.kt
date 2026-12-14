@@ -1,6 +1,6 @@
-package objects.components
+package engine.objects.components
 
-import objects.entity.Entity
+import engine.objects.entity.Entity
 
 class EntityStats<T : Entity>(
     parent: T,

@@ -1,4 +1,4 @@
-package objects.components
+package engine.objects.components
 
 enum class EntityFlagTypes {
 
