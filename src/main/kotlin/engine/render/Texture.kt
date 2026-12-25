@@ -27,7 +27,7 @@ class Texture private constructor(val id: Int, val width: Int, val height: Int) 
             stbi_set_flip_vertically_on_load(true)
 
             val pixels = stbi_load("src/main/resources/assets/$path", w, h, c, 4)
-                ?: error("Failed to load $path: ${stbi_failure_reason()}")
+                ?: error("Failed to load \"$path\" REASON: ${stbi_failure_reason()}")
 
             val id = glGenTextures()
             glBindTexture(GL_TEXTURE_2D, id)

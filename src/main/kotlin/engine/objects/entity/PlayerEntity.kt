@@ -23,25 +23,25 @@ class PlayerEntity(
 
     private val moveSpeed = 100f
 
-    private val sprite = Texture.loadFromFilepath("assets/spritesheets/player.png")
+    private val sprite = Texture.loadFromFilepath("spritesheets/player.png")
 
     override fun update(dt: Float) {
 
         super.update(dt)
 
         // Prevent diagonal movement speedup
-        val isMovingDiag = (Input.isPressed(GLFW_KEY_W) != Input.isPressed(GLFW_KEY_S)) &&
-                           (Input.isPressed(GLFW_KEY_A) != Input.isPressed(GLFW_KEY_D))
+        val isMovingDiag = (Input.isKeyDown(GLFW_KEY_W) != Input.isKeyDown(GLFW_KEY_S)) &&
+                           (Input.isKeyDown(GLFW_KEY_A) != Input.isKeyDown(GLFW_KEY_D))
         val diagNormMult = if (isMovingDiag) 1f / sqrt(2.0).toFloat() else 1f
 
         // ==== Handle player movement ====
-        if (Input.isPressed(GLFW_KEY_W))
+        if (Input.isKeyDown(GLFW_KEY_W))
             this.velocity.y += moveSpeed * dt * diagNormMult
-        if (Input.isPressed(GLFW_KEY_S))
+        if (Input.isKeyDown(GLFW_KEY_S))
             this.velocity.y -= moveSpeed * dt * diagNormMult
-        if (Input.isPressed(GLFW_KEY_A))
+        if (Input.isKeyDown(GLFW_KEY_A))
             this.velocity.x -= moveSpeed * dt * diagNormMult
-        if (Input.isPressed(GLFW_KEY_D))
+        if (Input.isKeyDown(GLFW_KEY_D))
             this.velocity.x += moveSpeed * dt * diagNormMult
     }
 

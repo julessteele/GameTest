@@ -1,6 +1,11 @@
 import engine.GameClock
 import engine.GameEngine
+import engine.event.EventBus
+import engine.event.GameEvent
 import engine.input.Input
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import logger.Logger
 import org.lwjgl.Version
 import org.lwjgl.glfw.Callbacks.glfwFreeCallbacks
@@ -18,10 +23,14 @@ object Application {
 
     private var window = 0L
 
+    // Instantiate listeners and scopes,
+    private lateinit var scope: CoroutineScope
+    lateinit var eventGameCrashListener: Job
+
     /**
-     * Initialize everything needed for the game/application window
+     * Initializes everything needed for the game/application window
      **/
-    fun init() {
+    private fun init() {
 
         // Create error printing feedback
         GLFWErrorCallback.createPrint(System.err).set()
@@ -43,7 +52,8 @@ object Application {
             throw RuntimeException("Failed to create the GLFW window")
         }
 
-        glfwMakeContextCurrent(window)   // must come before createCapabilities
+        // must come before createCapabilities
+        glfwMakeContextCurrent(window)
         GL.createCapabilities()          // must come before any gl* call
         glfwSwapInterval(1)
         glfwShowWindow(window)
@@ -53,14 +63,7 @@ object Application {
 
         // Set up key callbacks
         glfwSetKeyCallback(window) { window, key, scancode, action, mods ->
-
-            if (action == GLFW_PRESS) {
-                Input.keySet.add(key)
-            }
-
-            if (action == GLFW_RELEASE) {
-                Input.keySet.remove(key)
-            }
+            Input.onKey(key, action)
         }
 
         // Push new frame, frames are popped automatically
@@ -75,38 +78,41 @@ object Application {
             val vidmode = glfwGetVideoMode(glfwGetPrimaryMonitor())
 
             // Center the window
-            glfwSetWindowPos(
-                window,
-                (vidmode?.width()?.minus(pWidth.get(0)))?.div(2) ?: 0,
-                (vidmode?.height()?.minus(pHeight.get(0)))?.div(2) ?: 0
-            )
+            glfwSetWindowPos(window, (vidmode?.width()?.minus(pWidth.get(0)))?.div(2) ?: 0, (vidmode?.height()?.minus(pHeight.get(0)))?.div(2) ?: 0)
 
             // Make the OpenGL context current
-            glfwMakeContextCurrent(window);
+            glfwMakeContextCurrent(window)
             // Enable v-sync
-            glfwSwapInterval(1);
+            glfwSwapInterval(1)
 
             // Make the window visible
-            glfwShowWindow(window);
+            glfwShowWindow(window)
         }
 
         // Initialize everything for the Engine
         GameEngine.init(window)
+
+        /** Begin listening for essential game events */
+        scope = CoroutineScope(Dispatchers.Unconfined)
+        eventGameCrashListener = EventBus.startListener<GameEvent.EventGameCrash>(scope) { Logger.error(it.cause) }
     }
 
     /**
      * The main loop function of the game.
      * Contains the while loop that sustains the game loop.
      **/
-    fun loop() {
+    private fun loop() {
 
+        // Clear the color from screen to black
         glClearColor(0.0f, 0.0f, 0.0f, 0.0f)
 
-        GameClock.reset() // start timing right before the first frame
+        // Start timing right before the first frame
+        GameClock.reset()
 
         while (!glfwWindowShouldClose(window)) {
 
-            glfwPollEvents()   // input first, so update sees fresh state
+            Input.newFrame()   // forget last frame's presses
+            glfwPollEvents()   // input first
             GameClock.tick()   // once per frame, always before update
 
             // Update and render GameEngine
@@ -119,14 +125,7 @@ object Application {
         }
     }
 
-    /** The main function to run the application cleanly. */
-    fun run() {
-
-        Logger.info("Starting game")
-        Logger.info("LWJGL version ${Version.getVersion()}")
-
-        init()
-        loop()
+    private fun shutdown() {
 
         // Cleanup before terminating
         glfwFreeCallbacks(window)
@@ -135,5 +134,13 @@ object Application {
 
         // Provide context to debugger
         Logger.info("Game exited successfully")
+    }
+
+    /** The main function to run the application cleanly. */
+    fun run() {
+
+        init()
+        loop()
+        shutdown()
     }
 }

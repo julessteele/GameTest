@@ -1,20 +1,31 @@
 package engine.event
 
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
 
 object EventBus {
 
-    // extraBufferCapacity ensures emit() doesn't suspend if no one is listening yet
     private val mutableEventsFlow = MutableSharedFlow<GameEvent>(extraBufferCapacity = 64)
-    // Represents events as read only
     val events = mutableEventsFlow.asSharedFlow()
 
-    suspend fun publish(event: GameEvent) {
-        mutableEventsFlow.emit(event)
-    }
+    suspend fun publish(event: GameEvent) = mutableEventsFlow.emit(event)
 
-    // TODO FINISH BUS EVENTS
-    inline fun <reified T : GameEvent> subscribe() = events.filterIsInstance<T>()
+    fun tryPublish(event: GameEvent): Boolean = mutableEventsFlow.tryEmit(event)
+
+    inline fun <reified T : GameEvent> subscribe(): Flow<T> = events.filterIsInstance<T>()
+
+    // Cancel the returned Job (or the scope) to unsubscribe
+    inline fun <reified T : GameEvent> startListener(scope: CoroutineScope, crossinline handler: suspend (T) -> Unit): Job = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+        // UNDISPATCHED: we're subscribed before on() returns
+        subscribe<T>().collect { event ->
+            try {
+                handler(event)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // one bad event shouldn't kill the subscription
+                println("Handler failed for $event: $e")
+            }
+        }
+    }
 }
