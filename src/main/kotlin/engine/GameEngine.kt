@@ -20,7 +20,9 @@ object GameEngine {
     fun init(window: Long) {
 
         // For now, assign the current world to empty "grasslands"
-        world = World("grassland", mutableListOf())
+        val w = World("grassland", mutableListOf())
+        loadAndSetWorld(w)
+        setWorld(w)
 
         // Assign global renderer
         world?.renderer = Renderer().also { it.init() }
@@ -88,7 +90,7 @@ object GameEngine {
      * Adds 'w' world to the loaded worlds list and assigns it as the first element in the list.
      * Then the function sets the current loaded world to the first world in the index.
      **/
-    fun preloadWorld(w: World) {
+    fun loadAndSetWorld(w: World) {
 
         // Add provided world at the first index
         this.loadedWorlds.add(0, w)
@@ -101,7 +103,7 @@ object GameEngine {
         }
 
         // Assign world if successful
-        this.world = loadedWorlds.first()
+        this.world = w
         // Give debug info
         Logger.info("World \"${w.name}\" has been added to the list and the current world was assigned to \"${this.world?.name}\".")
     }
@@ -129,15 +131,9 @@ object GameEngine {
     }
 
     /**
-     * Adds a world (w) to the list of loaded worlds.
-     * Worlds must be loaded before they can be set.
-     */
-    fun loadWorld(w: World) = this.loadedWorlds.add(w)
-
-    /**
      * Removes a world from the loaded worlds list.
      */
-    fun dispose(world: World) = this.loadedWorlds.remove(world)
+    fun disposeWorld(world: World) = this.loadedWorlds.remove(world)
 
     /**
      * Dumps all the worlds from memory except the current world.
